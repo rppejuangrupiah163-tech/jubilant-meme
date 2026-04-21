@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AYOUZ — Digital Architect</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@300;400;700&family=Syne:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--g:#00ff88;--g2:#00cc66;--r:#ff2244;--c:#00f5ff;--y:#ffcc00;--bg:#05080a;--bg2:#080d10;--border:rgba(0,255,136,.13)}
+::selection{background:var(--g);color:#000}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:#e8f5ef;font-family:'JetBrains Mono',monospace;overflow-x:hidden;touch-action:pan-y}
+
+/* NOISE */
+body::before{content:'';position:fixed;inset:0;z-index:200;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");opacity:.6}
+/* SCANLINES */
+body::after{content:'';position:fixed;inset:0;z-index:199;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.05) 2px,rgba(0,0,0,.05) 3px)}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;background:rgba(5,8,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.nav-brand{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:6px;color:#fff;text-shadow:0 0 20px rgba(0,255,136,.4);display:flex;align-items:center;gap:5px}
+.ndot{width:6px;height:6px;background:var(--g);border-radius:50%;box-shadow:0 0 8px var(--g);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+.nav-wa{padding:9px 18px;background:var(--g);color:#000;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.58rem;letter-spacing:2px;text-decoration:none;text-transform:uppercase;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);transition:box-shadow .2s}
+.nav-wa:active{box-shadow:0 0 20px rgba(0,255,136,.5)}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:100px 22px 70px;position:relative;z-index:1;overflow:hidden}
+.eyebrow{font-size:.52rem;letter-spacing:5px;color:rgba(0,255,136,.4);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:'';width:24px;height:1px;background:var(--g);opacity:.3}
+.hero-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,22vw,6rem);line-height:.87;position:relative;user-select:none}
+.n1{display:block;color:#fff;animation:su .7s both}
+.n2{display:block;color:transparent;-webkit-text-stroke:2px var(--g);filter:drop-shadow(0 0 14px rgba(0,255,136,.5));animation:su .7s .12s both;position:relative}
+.n2::before,.n2::after{content:'AYOUZ';position:absolute;left:0;top:0;font-family:'Bebas Neue',sans-serif;font-size:inherit;letter-spacing:inherit;-webkit-text-stroke:2px}
+.n2::before{-webkit-text-stroke-color:var(--r);animation:gx1 6s infinite;clip-path:polygon(0 10%,100% 10%,100% 38%,0 38%)}
+.n2::after{-webkit-text-stroke-color:var(--c);animation:gx2 5s .6s infinite;clip-path:polygon(0 62%,100% 62%,100% 90%,0 90%)}
+@keyframes gx1{0%,91%,100%{opacity:0;transform:none}92%{opacity:1;transform:translateX(-6px)}94%{transform:translateX(3px)}96%{opacity:0}}
+@keyframes gx2{0%,86%,100%{opacity:0;transform:none}87%{opacity:1;transform:translateX(5px)}89%{transform:translateX(-3px)}91%{opacity:0}}
+@keyframes su{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+
+.tagline{font-family:'Syne',sans-serif;font-size:.82rem;color:rgba(232,245,239,.32);line-height:1.9;margin:22px 0 32px;animation:su .7s .25s both}
+.tagline strong{color:var(--g);font-weight:800}
+
+.ctas{display:flex;flex-direction:column;gap:12px;animation:su .7s .38s both}
+.btn-main{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 28px;background:var(--g);color:#000;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.7rem;letter-spacing:3px;text-transform:uppercase;text-decoration:none;clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);position:relative;overflow:hidden;transition:box-shadow .2s}
+.btn-main:active{box-shadow:0 8px 30px rgba(0,255,136,.4);transform:scale(.98)}
+.btn-main svg{width:18px;height:18px;fill:currentColor}
+.btn-sec{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 28px;background:transparent;color:rgba(232,245,239,.45);font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:3px;text-transform:uppercase;text-decoration:none;border:1px solid rgba(232,245,239,.12);clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);transition:all .2s}
+.btn-sec:active{border-color:rgba(232,245,239,.3);color:#fff}
+
+.stats-row{display:flex;gap:28px;margin-top:40px;padding-top:24px;border-top:1px solid var(--border);animation:su .7s .5s both}
+.sn{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--g);line-height:1;text-shadow:0 0 16px rgba(0,255,136,.3)}
+.sl{font-size:.45rem;letter-spacing:3px;color:rgba(232,245,239,.22);text-transform:uppercase;margin-top:2px}
+
+/* TICKER */
+.ticker-wrap{position:relative;z-index:1;overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:11px 0;background:rgba(0,255,136,.015)}
+.ticker{display:flex;white-space:nowrap;animation:tick 22s linear infinite}
+.ti{padding:0 32px;font-size:.52rem;letter-spacing:4px;color:rgba(0,255,136,.36);text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.ti::after{content:'◆';color:rgba(0,255,136,.16)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTIONS */
+.sec{padding:70px 22px;position:relative;z-index:1}
+.slabel{display:flex;align-items:center;gap:12px;font-size:.48rem;letter-spacing:5px;color:rgba(0,255,136,.35);text-transform:uppercase;margin-bottom:14px}
+.slabel::before{content:'';width:20px;height:1px;background:var(--g);opacity:.28}
+.stitle{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,10vw,3rem);line-height:1;color:#fff;margin-bottom:36px}
+.stitle em{font-style:normal;color:var(--g)}
+
+/* SERVICE CARDS */
+.scards{display:flex;flex-direction:column;gap:2px}
+.scard{background:var(--bg2);padding:26px 22px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;border-left:2px solid transparent;transition:border-color .3s,background .3s}
+.scard:active{background:#0a1410;border-color:var(--g)}
+.scnum{position:absolute;top:16px;right:18px;font-size:.45rem;letter-spacing:3px;color:rgba(0,255,136,.13)}
+.scico{font-size:1.6rem;filter:saturate(0) brightness(3)}
+.sctitle{font-family:'Syne',sans-serif;font-weight:800;font-size:.95rem;color:#fff;text-transform:uppercase;letter-spacing:.5px}
+.scdesc{font-size:.62rem;color:rgba(232,245,239,.3);line-height:1.85}
+.sctags{display:flex;gap:6px;flex-wrap:wrap}
+.sctag{padding:3px 10px;border:1px solid rgba(0,255,136,.1);font-size:.48rem;letter-spacing:2px;color:rgba(0,255,136,.4);text-transform:uppercase}
+
+/* TERMINAL */
+.term{background:#040b07;border:1px solid rgba(0,255,136,.1);margin:0 0 0;position:relative;z-index:1;margin:0 22px}
+.termh{display:flex;align-items:center;gap:7px;padding:11px 16px;border-bottom:1px solid rgba(0,255,136,.07);background:rgba(0,255,136,.02)}
+.td{width:9px;height:9px;border-radius:50%}
+.td1{background:#ff5f57}.td2{background:#ffbd2e}.td3{background:#28ca41}
+.ttl{font-size:.46rem;letter-spacing:3px;color:rgba(0,255,136,.2);margin-left:auto}
+.tbody{padding:20px 18px;font-size:.64rem;line-height:2.2}
+.tl{display:flex;gap:8px;flex-wrap:wrap}
+.tp{color:var(--g);opacity:.85}.tu{color:var(--c)}.tc{color:#fff}.to{color:rgba(0,255,136,.3)}.ts{color:var(--g)}
+
+/* ── GAMES SECTION ── */
+.games-grid{display:flex;flex-direction:column;gap:16px}
+.game-card{background:var(--bg2);border:1px solid var(--border);padding:24px 20px;position:relative;overflow:hidden}
+.game-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.game-desc{font-size:.6rem;color:rgba(232,245,239,.3);line-height:1.7;margin-bottom:16px}
+.game-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:transparent;color:var(--g);border:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;clip-path:polygon(7px 0%,100% 0%,calc(100% - 7px) 100%,0% 100%)}
+.game-btn:active{background:rgba(0,255,136,.08);border-color:var(--g)}
+.game-area{margin-top:16px;display:none}
+.game-area.open{display:block}
+
+/* SNAKE */
+#snake-canvas{display:block;width:100%;border:1px solid var(--border);image-rendering:pixelated;touch-action:none}
+.snake-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;max-width:200px;margin-inline:auto}
+.dpad{padding:14px;background:rgba(0,255,136,.06);border:1px solid var(--border);color:var(--g);font-size:.9rem;text-align:center;cursor:pointer;border-radius:4px;user-select:none;-webkit-user-select:none}
+.dpad:active{background:rgba(0,255,136,.18)}
+.dpad.blank{background:transparent;border-color:transparent;pointer-events:none}
+#snake-score{font-size:.6rem;letter-spacing:3px;color:rgba(0,255,136,.5);margin-bottom:8px}
+
+/* MEMORY */
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mem-card{aspect-ratio:1;background:rgba(0,255,136,.06);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.4rem;cursor:pointer;border-radius:4px;transition:all .2s;user-select:none;-webkit-user-select:none}
+.mem-card:active{background:rgba(0,255,136,.15)}
+.mem-card.flipped{background:rgba(0,255,136,.1);border-color:var(--g)}
+.mem-card.matched{background:rgba(0,255,136,.18);border-color:var(--g);box-shadow:0 0 12px rgba(0,255,136,.2)}
+#mem-info{font-size:.58rem;letter-spacing:3px;color:rgba(0,255,136,.5);margin-bottom:10px;display:flex;justify-content:space-between}
+
+/* TYPE RACE */
+#type-text{font-size:.7rem;line-height:2;color:rgba(232,245,239,.4);background:rgba(0,255,136,.03);border:1px solid var(--border);padding:14px;margin-bottom:10px;border-radius:2px;letter-spacing:.5px}
+#type-text .done{color:var(--g)}
+#type-text .err{color:var(--r)}
+#type-text .cur{background:var(--g);color:#000}
+#type-input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);color:#fff;font-family:'JetBrains Mono',monospace;font-size:.7rem;padding:10px 0;outline:none;letter-spacing:.5px}
+#type-input:focus{border-color:var(--g)}
+#type-stats{font-size:.58rem;letter-spacing:2px;color:rgba(0,255,136,.45);margin-top:8px;display:flex;gap:16px}
+
+/* HACK SIM */
+.hack-output{background:#020a05;border:1px solid rgba(0,255,136,.08);padding:16px;height:200px;overflow-y:auto;font-size:.6rem;line-height:2;color:rgba(0,255,136,.5)}
+.hack-output .hl{color:var(--g)}.hack-output .hr{color:var(--r)}.hack-output .hc{color:var(--c)}.hack-output .hy{color:var(--y)}
+#hack-bar{width:0%;height:4px;background:var(--g);transition:width .3s;box-shadow:0 0 8px var(--g);margin-top:8px}
+#hack-pct{font-size:.55rem;letter-spacing:3px;color:rgba(0,255,136,.4);margin-top:6px}
+
+/* CONTACT */
+.contact{padding:90px 22px;text-align:center;position:relative;z-index:1}
+.contact::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 40% at 50% 50%,rgba(0,255,136,.04) 0%,transparent 70%);pointer-events:none}
+.cbig{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,18vw,5.5rem);line-height:.88;color:#fff;margin-bottom:18px}
+.cbig span{color:transparent;-webkit-text-stroke:2px var(--g);filter:drop-shadow(0 0 12px rgba(0,255,136,.35))}
+.csub{font-size:.6rem;letter-spacing:3px;color:rgba(232,245,239,.25);margin-bottom:40px;text-transform:uppercase}
+.wabtn{display:flex;align-items:center;justify-content:center;gap:12px;padding:18px 40px;background:var(--g);color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:.85rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);position:relative;overflow:hidden;transition:box-shadow .2s}
+.wabtn:active{box-shadow:0 12px 40px rgba(0,255,136,.35);transform:scale(.98)}
+.wabtn svg{width:20px;height:20px;fill:currentColor}
+
+footer{padding:24px 22px;z-index:1;position:relative;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.fbrand{font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:5px;color:rgba(232,245,239,.18)}
+.finfo{font-size:.46rem;letter-spacing:3px;color:rgba(232,245,239,.13);text-transform:uppercase}
+.divider{width:100%;height:1px;background:var(--border);position:relative;z-index:1}
+
+/* REVEAL */
+.r{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}
+.r.in{opacity:1;transform:none}
+.r2{transition-delay:.08s}.r3{transition-delay:.16s}
+
+/* ANTI-INSPECT OVERLAY */
+#__lk{position:fixed;inset:0;background:rgba(5,8,10,.97);z-index:999999;display:none;flex-direction:column;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;text-align:center;padding:40px}
+#__lk.show{display:flex}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div id="__lk">
+  <div style="font-size:3rem;margin-bottom:16px">⛔</div>
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:6px;color:#ff2244;margin-bottom:12px">ACCESS DENIED</div>
+  <div style="font-size:.55rem;letter-spacing:3px;color:rgba(255,34,68,.36);line-height:2.2">[ UNAUTHORIZED ACCESS DETECTED ]<br>[ SYSTEM LOCKDOWN INITIATED ]</div>
+  <button onclick="document.getElementById('__lk').classList.remove('show');document.body.style.filter=''" style="margin-top:24px;padding:10px 22px;background:transparent;border:1px solid rgba(255,34,68,.2);color:rgba(255,34,68,.38);font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:3px;cursor:pointer">[ DISMISS ]</button>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">A<div class="ndot"></div>YOUZ</div>
+  <a class="nav-wa" href="https://wa.me/6282246554036" target="_blank" rel="noopener">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:inline;vertical-align:middle;margin-right:5px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Ping Me
+  </a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="eyebrow">Bot Dev · Web Builder · Digital Architect</div>
+  <h1 class="hero-name">
+    <span class="n1">WELCOME IN </span>
+    <span class="n2"> WEB AYOUZ</span>
+  </h1>
+  <p class="tagline">Gw build <strong>bot, web app, automation</strong> — hal yang orang bilang susah, gw jadiin simpel. Lo dateng dengan masalah, gw kasih solusinya.</p>
+  <div class="ctas">
+    <a class="btn-main" href="https://wa.me/6282246554036" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Chat Sekarang
+    </a>
+    <a class="btn-sec" href="#services">↓ Lihat Services</a>
+  </div>
+  <div class="stats-row">
+    <div><div class="sn" data-to="50">0</div><div class="sl">Projects</div></div>
+    <div><div class="sn" data-to="99">0</div><div class="sl">Uptime%</div></div>
+    <div><div class="sn" data-to="3">0</div><div class="sl">Yrs Exp</div></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span class="ti">WhatsApp Bot</span><span class="ti">Telegram Bot</span><span class="ti">Web Dev</span><span class="ti">Automation</span><span class="ti">API Integration</span><span class="ti">VPS Setup</span><span class="ti">Node.js</span><span class="ti">Gemini AI</span>
+    <span class="ti">WhatsApp Bot</span><span class="ti">Telegram Bot</span><span class="ti">Web Dev</span><span class="ti">Automation</span><span class="ti">API Integration</span><span class="ti">VPS Setup</span><span class="ti">Node.js</span><span class="ti">Gemini AI</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="sec" id="services">
+  <div class="slabel">01 Services</div>
+  <h2 class="stitle r">Yang Bisa Gw <em>Build</em></h2>
+  <div class="scards r r2">
+    <div class="scard"><span class="scnum">01</span><div class="scico">🤖</div><div class="sctitle">WhatsApp Bot</div><div class="scdesc">Bot WA full-featured — games, downloader TikTok/YT/IG, group management, AI integration, XP system. Siap deploy Pterodactyl / VPS.</div><div class="sctags"><span class="sctag">Baileys</span><span class="sctag">Node.js</span><span class="sctag">WS</span></div></div>
+    <div class="scard"><span class="scnum">02</span><div class="scico">📡</div><div class="sctitle">Telegram Bot & Userbot</div><div class="scdesc">Userbot MTProto (GramJS) — auto-broadcast, group management, inline buttons, mini-games, YouTube search.</div><div class="sctags"><span class="sctag">GramJS</span><span class="sctag">MTProto</span><span class="sctag">Python</span></div></div>
+    <div class="scard"><span class="scnum">03</span><div class="scico">🌐</div><div class="sctitle">Web Development</div><div class="scdesc">Landing page, dashboard, web app mobile-first. Clean code, fast load, siap deploy ke Vercel / Netlify.</div><div class="sctags"><span class="sctag">React</span><span class="sctag">HTML/CSS</span><span class="sctag">Node</span></div></div>
+    <div class="scard"><span class="scnum">04</span>
